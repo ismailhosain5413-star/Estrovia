@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>SUBSTOPBD Invoice Generator</title>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- html2canvas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<!-- Confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+    min-height:100vh;
+    padding:30px;
+}
+
+/* ================= FORM ================= */
+
+.form-container{
+    max-width:900px;
+    margin:auto;
+    background:#fff;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 10px 40px rgba(0,0,0,0.08);
+    margin-bottom:30px;
+}
+
+.form-title{
+    font-size:28px;
+    font-weight:700;
+    color:#16a34a;
+    margin-bottom:20px;
+    text-align:center;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:15px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.form-group label{
+    margin-bottom:8px;
+    font-weight:600;
+    color:#222;
+}
+
+.form-group input{
+    padding:14px;
+    border-radius:12px;
+    border:1px solid #ddd;
+    outline:none;
+    transition:0.3s;
+    font-size:15px;
+}
+
+.form-group input:focus{
+    border-color:#16a34a;
+    box-shadow:0 0 10px rgba(22,163,74,0.2);
+}
+
+.button-group{
+    margin-top:25px;
+    display:flex;
+    gap:15px;
+    justify-content:center;
+    flex-wrap:wrap;
+}
+
+button{
+    padding:14px 28px;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.generate-btn{
+    background:#16a34a;
+    color:white;
+}
+
+.download-btn{
+    background:#111827;
+    color:white;
+}
+
+button:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* ================= INVOICE ================= */
+
+.invoice-wrapper{
+    display:flex;
+    justify-content:center;
+}
+
+.invoice{
+    width:850px;
+    background:#fff;
+    border-radius:25px;
+    padding:45px;
+    box-shadow:0 15px 50px rgba(0,0,0,0.08);
+    position:relative;
+    overflow:hidden;
+}
+
+/* Header */
+
+.logo-section{
+    text-align:center;
+}
+
+.logo-icon{
+    font-size:70px;
+    color:#f4b400;
+}
+
+.brand-name{
+    font-size:54px;
+    font-weight:800;
+    color:#081c58;
+    line-height:1;
+}
+
+.tagline{
+    margin-top:10px;
+    letter-spacing:4px;
+    color:#333;
+    font-size:16px;
+}
+
+/* Check */
+
+.check-circle{
+    width:140px;
+    height:140px;
+    background:#16a34a;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin:35px auto 25px;
+    box-shadow:0 15px 40px rgba(22,163,74,0.3);
+}
+
+.check-circle i{
+    color:white;
+    font-size:65px;
+}
+
+.complete-title{
+    text-align:center;
+    font-size:55px;
+    font-weight:800;
+    color:#16a34a;
+    margin-bottom:30px;
+}
+
+/* Success box */
+
+.success-box{
+    background:#f3faf4;
+    border:2px solid #e1f2e3;
+    border-radius:20px;
+    padding:25px;
+    display:flex;
+    align-items:center;
+    gap:20px;
+    margin-bottom:40px;
+}
+
+.success-icon{
+    width:70px;
+    height:70px;
+    background:#16a34a;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-shrink:0;
+}
+
+.success-icon i{
+    color:white;
+    font-size:32px;
+}
+
+.success-text h3{
+    color:#16a34a;
+    font-size:30px;
+    margin-bottom:5px;
+}
+
+.success-text p{
+    color:#222;
+    font-size:22px;
+}
+
+/* Order Card */
+
+.order-card{
+    border:2px solid #ececec;
+    border-radius:25px;
+    overflow:hidden;
+    margin-top:10px;
+}
+
+.order-header{
+    background:#fff;
+    color:#16a34a;
+    font-size:32px;
+    font-weight:700;
+    padding:25px 30px;
+    border-bottom:2px solid #cdebd4;
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.order-header i{
+    font-size:34px;
+}
+
+.order-body{
+    padding:25px 35px;
+}
+
+.row{
+    display:flex;
+    justify-content:space-between;
+    padding:22px 0;
+    border-bottom:1px dashed #ddd;
+    gap:20px;
+}
+
+.row:last-child{
+    border-bottom:none;
+}
+
+.label{
+    font-weight:700;
+    color:#111;
+    font-size:28px;
+    width:40%;
+}
+
+.value{
+    width:60%;
+    font-size:28px;
+    color:#222;
+    text-align:left;
+    word-break:break-word;
+}
+
+.status{
+    color:#16a34a;
+    font-weight:700;
+}
+
+/* Footer */
+
+.footer{
+    margin-top:60px;
+    text-align:center;
+}
+
+.footer-line{
+    position:relative;
+    margin-bottom:30px;
+}
+
+.footer-line::before{
+    content:'';
+    width:100%;
+    height:2px;
+    background:#d6f0dc;
+    position:absolute;
+    top:50%;
+    left:0;
+}
+
+.footer-icon{
+    width:60px;
+    height:60px;
+    background:#16a34a;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#fff;
+    font-size:28px;
+    margin:auto;
+    position:relative;
+    z-index:2;
+}
+
+.footer h2{
+    color:#16a34a;
+    font-size:45px;
+    margin-bottom:10px;
+}
+
+.footer p{
+    font-size:24px;
+    color:#333;
+}
+
+/* Confetti dots */
+
+.confetti{
+    position:absolute;
+    width:10px;
+    height:10px;
+    background:#16a34a;
+    top:170px;
+    border-radius:2px;
+    animation:float 3s infinite ease-in-out;
+}
+
+.confetti:nth-child(1){
+    left:12%;
+    background:#f4b400;
+}
+
+.confetti:nth-child(2){
+    left:22%;
+}
+
+.confetti:nth-child(3){
+    left:80%;
+    background:#f4b400;
+}
+
+.confetti:nth-child(4){
+    left:70%;
+}
+
+@keyframes float{
+    0%{transform:translateY(0px) rotate(0deg);}
+    50%{transform:translateY(-12px) rotate(180deg);}
+    100%{transform:translateY(0px) rotate(360deg);}
+}
+
+/* Responsive */
+
+@media(max-width:768px){
+
+    body{
+        padding:10px;
+    }
+
+    .invoice{
+        padding:20px;
+    }
+
+    .brand-name{
+        font-size:32px;
+    }
+
+    .complete-title{
+        font-size:34px;
+    }
+
+    .success-text h3{
+        font-size:20px;
+    }
+
+    .success-text p{
+        font-size:16px;
+    }
+
+    .row{
+        flex-direction:column;
+    }
+
+    .label,.value{
+        width:100%;
+        font-size:18px;
+    }
+
+    .footer h2{
+        font-size:28px;
+    }
+
+    .footer p{
+        font-size:16px;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+}
+
+@media print{
+    .form-container{
+        display:none;
+    }
+
+    body{
+        background:white;
+    }
+
+    .invoice{
+        box-shadow:none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= FORM ================= -->
+
+<div class="form-container">
+
+    <div class="form-title">
+        SUBSTOPBD Invoice Generator
+    </div>
+
+    <div class="form-grid">
+
+        <div class="form-group">
+            <label>Package Name</label>
+            <input type="text" id="packageInput" placeholder="Enter package">
+        </div>
+
+        <div class="form-group">
+            <label>Player ID</label>
+            <input type="text" id="playerInput" placeholder="Enter player ID">
+        </div>
+
+        <div class="form-group">
+            <label>Price</label>
+            <input type="number" id="priceInput" placeholder="Enter price">
+        </div>
+
+    </div>
+
+    <div class="button-group">
+        <button class="generate-btn" onclick="generateInvoice()">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            Generate Invoice
+        </button>
+
+        <button class="download-btn" onclick="downloadInvoice()">
+            <i class="fa-solid fa-download"></i>
+            Download PNG
+        </button>
+    </div>
+
+</div>
+
+<!-- ================= INVOICE ================= -->
+
+<div class="invoice-wrapper">
+
+<div class="invoice" id="invoice">
+
+    <!-- floating confetti -->
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+
+    <!-- HEADER -->
+
+    <div class="logo-section">
+
+        <div class="logo-icon">
+            <i class="fa-regular fa-gem"></i>
+        </div>
+
+        <div class="brand-name">
+            SUBSTOPBD.COM
+        </div>
+
+        <div class="tagline">
+            FAST - SAFE - RELIABLE
+        </div>
+
+    </div>
+
+    <!-- CHECK -->
+
+    <div class="check-circle">
+        <i class="fa-solid fa-check"></i>
+    </div>
+
+    <div class="complete-title">
+        ORDER COMPLETED!
+    </div>
+
+    <!-- SUCCESS -->
+
+    <div class="success-box">
+
+        <div class="success-icon">
+            <i class="fa-solid fa-check"></i>
+        </div>
+
+        <div class="success-text">
+            <h3>Your order is now completed.</h3>
+            <p>Thanks for ordering and being with us.</p>
+        </div>
+
+    </div>
+
+    <!-- ORDER DETAILS -->
+
+    <div class="order-card">
+
+        <div class="order-header">
+            <i class="fa-solid fa-rectangle-list"></i>
+            ORDER DETAILS
+        </div>
+
+        <div class="order-body">
+
+            <div class="row">
+                <div class="label">Serial NO:</div>
+                <div class="value" id="serialNo">78610</div>
+            </div>
+
+            <div class="row">
+                <div class="label">Date:</div>
+                <div class="value" id="dateNow">11-05-2026, 10:52 PM</div>
+            </div>
+
+            <div class="row">
+                <div class="label">Package:</div>
+                <div class="value" id="packageName">Silvester +50 coin</div>
+            </div>
+
+            <div class="row">
+                <div class="label">Player ID:</div>
+                <div class="value" id="playerId">example@gmail.com</div>
+            </div>
+
+            <div class="row">
+                <div class="label">Price:</div>
+                <div class="value" id="price">৳ 98.00</div>
+            </div>
+
+            <div class="row">
+                <div class="label">Status:</div>
+                <div class="value">
+                    <span class="status">COMPLETED</span>
+                    (<span id="completeTime">11-05-2026, 10:58 PM</span>)
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        <div class="footer-line">
+            <div class="footer-icon">
+                <i class="fa-solid fa-check"></i>
+            </div>
+        </div>
+
+        <h2>Thank you for your order!</h2>
+
+        <p>
+            We appreciate your trust in Substopbd.com
+        </p>
+
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+/* ================= DATE FORMAT ================= */
+
+function getFormattedDate(){
+
+    const now = new Date();
+
+    const day = String(now.getDate()).padStart(2,'0');
+    const month = String(now.getMonth()+1).padStart(2,'0');
+    const year = now.getFullYear();
+
+    let hours = now.getHours();
+    const minutes = String(now.getMinutes()).padStart(2,'0');
+
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+
+    return `${day}-${month}-${year}, ${hours}:${minutes} ${ampm}`;
+}
+
+/* ================= GENERATE ================= */
+
+function generateInvoice(){
+
+    const packageName =
+        document.getElementById('packageInput').value;
+
+    const playerId =
+        document.getElementById('playerInput').value;
+
+    const price =
+        document.getElementById('priceInput').value;
+
+    if(!packageName || !playerId || !price){
+
+        alert("Please fill all fields!");
+        return;
+    }
+
+    // Random Serial
+    const serial =
+        Math.floor(10000 + Math.random()*900000);
+
+    document.getElementById('serialNo').innerText =
+        serial;
+
+    // Current Date
+    const currentDate = getFormattedDate();
+
+    document.getElementById('dateNow').innerText =
+        currentDate;
+
+    document.getElementById('completeTime').innerText =
+        currentDate;
+
+    // Inputs
+    document.getElementById('packageName').innerText =
+        packageName;
+
+    document.getElementById('playerId').innerText =
+        playerId;
+
+    document.getElementById('price').innerText =
+        "৳ " + parseFloat(price).toFixed(2);
+
+    // Confetti Effect
+    confetti({
+        particleCount:150,
+        spread:100,
+        origin:{y:0.5}
+    });
+
+}
+
+/* ================= DOWNLOAD ================= */
+
+function downloadInvoice(){
+
+    const invoice =
+        document.getElementById('invoice');
+
+    html2canvas(invoice,{
+        scale:3
+    }).then(canvas=>{
+
+        const link =
+            document.createElement('a');
+
+        link.download =
+            'substopbd_invoice.png';
+
+        link.href =
+            canvas.toDataURL();
+
+        link.click();
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
